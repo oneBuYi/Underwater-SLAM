@@ -19,7 +19,7 @@ python scripts/diagnostics/check_pierharbor.py
 
 ## Ubuntu 编译 VINS-Mono
 
-ROS 2 工作区是 `ros2_ws/`，VINS-Mono 以 Git 子模块放在 `ros2_ws/src/VINS-MONO-ROS2/`。子模块远程仓库发布对应的提交后，重新克隆主仓库时可以在仓库根目录执行 `git submodule update --init --recursive` 拉取该版本。
+ROS 2 工作区是 `ros2_ws/`，VINS-Mono 以 Git 子模块放在 `ros2_ws/src/VINS-MONO-ROS2/`。克隆主仓库后，在仓库根目录执行 `git submodule update --init --recursive`，从 fork 拉取主仓库记录的 VINS-Mono 版本。
 
 编译环境为 Ubuntu 22.04、ROS 2 Humble Desktop、Ceres 2.0、OpenCV 4.5 和 Eigen 3.4。配置好 Humble 软件源后，可以通过 APT 安装依赖。
 
@@ -29,7 +29,7 @@ sudo apt install ros-humble-desktop build-essential cmake \
   libboost-filesystem-dev libboost-program-options-dev libboost-system-dev
 ```
 
-Humble 兼容补丁基于上游提交 `4c3cf08`，保存在子模块的 `codex/humble-compat` 分支。发布 `Underwater-SLAM` 前，先把这个分支推送到自己的 VINS-Mono fork，再把 `.gitmodules` 中的 URL 指向该 fork，确保其他人能下载主仓库记录的子模块提交。
+Humble 兼容补丁基于 `dongbo19/VINS-MONO-ROS2` 的上游提交 `4c3cf08`，保存在 fork 的 `codex/humble-compat` 分支。 [VINS-Mono fork](https://github.com/oneBuYi/VINS-MONO-ROS2/tree/codex/humble-compat)
 
 从主仓库根目录启动低并发编译。
 
