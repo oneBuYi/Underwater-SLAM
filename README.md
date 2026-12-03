@@ -29,7 +29,7 @@ sudo apt install ros-humble-desktop build-essential cmake \
   libboost-filesystem-dev libboost-program-options-dev libboost-system-dev
 ```
 
-Humble 兼容补丁基于 `dongbo19/VINS-MONO-ROS2` 的上游提交 `4c3cf08`，保存在 fork 的 `codex/humble-compat` 分支。 [VINS-Mono fork](https://github.com/oneBuYi/VINS-MONO-ROS2/tree/codex/humble-compat)
+Humble 兼容补丁基于 `dongbo19/VINS-MONO-ROS2` 的上游提交 `4c3cf08`，保存在 fork 的 `ros2_humble` 分支。 [VINS-Mono fork](https://github.com/oneBuYi/VINS-MONO-ROS2/tree/ros2_humble)
 
 从主仓库根目录启动低并发编译。
 

@@ -1,4 +1,4 @@
 [submodule "ros2_ws/src/VINS-MONO-ROS2"]
 	path = ros2_ws/src/VINS-MONO-ROS2
 	url = https://github.com/oneBuYi/VINS-MONO-ROS2.git
-	branch = codex/humble-compat
+	branch = ros2_humble
