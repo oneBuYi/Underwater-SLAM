@@ -1,6 +1,6 @@
 # Underwater-SLAM
 
-本项目使用 Windows 上的 HoloOcean 生成水下仿真数据，后续在 Ubuntu 22.04 虚拟机中用 ROS 2 复现 VINS-Mono。当前入口用于检查 PierHarbor 场景、左目图像和运动传感器。
+本项目使用 Windows 上的 HoloOcean 生成水下仿真数据，并在 Ubuntu 22.04 虚拟机中用 ROS 2 Humble 复现 VINS-Mono。VINS-Mono 已编译通过，下一步用 EuRoC 数据建立运行基线。
 
 ## Windows 场景检查
 
@@ -16,3 +16,39 @@ python scripts/diagnostics/check_pierharbor.py
 脚本读取 [PierHarbor 场景配置](config/PierHarbor/PierHarbor-HoveringCamera.json)，以 60 ticks/s 运行 200 步。该运行参数覆盖配置中的 30 ticks/s，使左目 5 Hz、IMU 30 Hz 和 DVL 20 Hz 均能按整数步采样。
 
 每次运行会在 `datasets/PierHarbor_Check_NNN/camera/` 生成一组左目 PNG 图像，编号从 `001` 开始。终端每 20 步打印最近收到的 IMU、位置和速度，结束时打印图像总数。检查记录和后续正式采集的数据格式见[数据集说明](datasets/README.md)。
+
+## Ubuntu 编译 VINS-Mono
+
+ROS 2 工作区是 `ros2_ws/`，VINS-Mono 以 Git 子模块放在 `ros2_ws/src/VINS-MONO-ROS2/`。子模块远程仓库发布对应的提交后，重新克隆主仓库时可以在仓库根目录执行 `git submodule update --init --recursive` 拉取该版本。
+
+编译环境为 Ubuntu 22.04、ROS 2 Humble Desktop、Ceres 2.0、OpenCV 4.5 和 Eigen 3.4。配置好 Humble 软件源后，可以通过 APT 安装依赖。
+
+```bash
+sudo apt install ros-humble-desktop build-essential cmake \
+  python3-colcon-common-extensions libceres-dev libopencv-dev libeigen3-dev \
+  libboost-filesystem-dev libboost-program-options-dev libboost-system-dev
+```
+
+Humble 兼容补丁基于上游提交 `4c3cf08`，保存在子模块的 `codex/humble-compat` 分支。发布 `Underwater-SLAM` 前，先把这个分支推送到自己的 VINS-Mono fork，再把 `.gitmodules` 中的 URL 指向该 fork，确保其他人能下载主仓库记录的子模块提交。
+
+从主仓库根目录启动低并发编译。
+
+```bash
+cd ros2_ws
+source /opt/ros/humble/setup.bash
+MAKEFLAGS=-j1 colcon build --symlink-install --executor sequential
+```
+
+`--executor sequential` 每次构建一个 ROS 包，`MAKEFLAGS=-j1` 每次执行一个 Make 任务。8 GB 虚拟机上已用这组并发限制完成 7 个包的增量编译。编译日志位于 `ros2_ws/log/latest_build/`，各包的编译诊断可查看对应的 `stderr.log`。如果终端在编译中消失，可以用 `journalctl -u systemd-oomd --since '30 min ago' --no-pager` 按时间核对系统记录。
+
+## EuRoC 运行基线
+
+准备 `MH_01_easy`，把原始 ROS 1 bag 放在 `datasets/raw/`，用 Rosbags 转成 ROS 2 bag 后存到 `datasets/processed/MH_01_easy/`。用 `ros2 bag info` 确认录包包含 `/cam0/image_raw` 和 `/imu0`。 [EuRoC 数据下载](https://projects.asl.ethz.ch/datasets/euroc-mav/) · [Rosbags 转换文档](https://ternaris.gitlab.io/rosbags/topics/convert.html)
+
+从主仓库根目录打开三个终端，每个终端先执行 `source ros2_ws/install/setup.bash`。然后按顺序在三个终端分别运行以下命令，观察 RViz2 中是否出现持续更新的估计轨迹。
+
+```bash
+ros2 launch feature_tracker vins_feature_tracker.launch.py
+ros2 launch vins_estimator euroc.launch.py
+ros2 bag play datasets/processed/MH_01_easy
+```
