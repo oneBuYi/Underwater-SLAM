@@ -1,0 +1,4 @@
+# Install the HoloOcean client from its 2.4.0 source before using this file.
+holoocean==2.4.0
+numpy==2.4.6
+Pillow==13.0.0
