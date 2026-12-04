@@ -43,12 +43,12 @@ MAKEFLAGS=-j1 colcon build --symlink-install --executor sequential
 
 ## EuRoC 运行基线
 
-准备 `MH_01_easy`，把原始 ROS 1 bag 放在 `datasets/raw/`，用 Rosbags 转成 ROS 2 bag 后存到 `datasets/processed/MH_01_easy/`。用 `ros2 bag info` 确认录包包含 `/cam0/image_raw` 和 `/imu0`。 [EuRoC 数据下载](https://projects.asl.ethz.ch/datasets/euroc-mav/) · [Rosbags 转换文档](https://ternaris.gitlab.io/rosbags/topics/convert.html)
+准备 `MH_01_easy`，将原始 ROS 1 bag 放在 `datasets/EuRoC/MH_01_easy/ros1/`，用 Rosbags 转换后的 ROS 2 bag 放在同一序列的 `ros2/` 目录。用 `ros2 bag info datasets/EuRoC/MH_01_easy/ros2` 确认录包包含 `/cam0/image_raw` 和 `/imu0`。 [EuRoC 数据下载](https://projects.asl.ethz.ch/datasets/euroc-mav/) · [Rosbags 转换文档](https://ternaris.gitlab.io/rosbags/topics/convert.html)
 
 从主仓库根目录打开三个终端，每个终端先执行 `source ros2_ws/install/setup.bash`。然后按顺序在三个终端分别运行以下命令，观察 RViz2 中是否出现持续更新的估计轨迹。
 
 ```bash
 ros2 launch feature_tracker vins_feature_tracker.launch.py
 ros2 launch vins_estimator euroc.launch.py
-ros2 bag play datasets/processed/MH_01_easy
+ros2 bag play datasets/EuRoC/MH_01_easy/ros2
 ```

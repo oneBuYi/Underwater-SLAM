@@ -21,8 +21,8 @@ venv/
 /ros2_ws/log/
 
 # Large datasets
-datasets/raw/
-datasets/processed/
+/datasets/EuRoC/*/ros1/
+/datasets/EuRoC/*/ros2/
 /datasets/PierHarbor_Check_*/
 /datasets/PierHarbor_Sequence_*/
 

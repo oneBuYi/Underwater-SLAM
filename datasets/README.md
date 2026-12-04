@@ -1,10 +1,28 @@
-# PierHarbor 数据目录
+# 数据集目录
 
-## 场景检查
+## EuRoC
+
+每条 EuRoC 序列使用独立目录，原始 ROS 1 bag 和转换后的 ROS 2 bag 按格式存放。
+
+```text
+EuRoC/
+└── MH_01_easy/
+    ├── ros1/
+    │   └── MH_01_easy.bag
+    └── ros2/
+        ├── MH_01_easy.db3
+        └── metadata.yaml
+```
+
+回放时将整个 `ros2/` 目录传给 `ros2 bag play`。Git 忽略 `EuRoC/*/ros1/` 和 `EuRoC/*/ros2/` 里的数据文件。
+
+## PierHarbor
+
+### 场景检查
 
 `scripts/diagnostics/check_pierharbor.py` 为每次运行创建独立目录，例如 `PierHarbor_Check_001/camera/000000.png`。一张 PNG 对应一帧实际收到的左目图像，文件名是帧序号。IMU、位姿和速度可在本次运行的终端日志中查看。
 
-## 正式采集约定
+### 正式采集约定
 
 后续采集脚本按以下结构保存一次序列：
 
